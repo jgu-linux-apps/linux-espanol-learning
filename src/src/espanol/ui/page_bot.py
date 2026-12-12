@@ -12,6 +12,7 @@ from .widgets import label, scrolled, page_box, card, clear, AccentBar, SpeakBut
 from .. import bot, drill
 from ..audio import Recorder, Vad
 from ..paths import REC_DIR
+from ..speech import PLAYER_GAP, sentence_padding
 from .page_learner import load_manual, load_auto
 from .paco import Paco
 from ..i18n import _
@@ -408,12 +409,15 @@ class BotPage(Gtk.Box):
         speech = self.app.speech
 
         def tts_loop():
+            idx = 0
             while True:
                 sent = q.get()
                 if sent is None or tid != self._turn_id:
                     break
                 try:
-                    path = speech.synth(sent)
+                    # pierwsze zdanie z pełnym wstępem ciszy, kolejne z krótkim (≈0,3 s przerwy łącznie)
+                    path = speech.synth(sent, **sentence_padding(idx))
+                    idx += 1
                 except Exception as e:  # noqa
                     GLib.idle_add(self.app.toast, _("Nie mogę odtworzyć: {}").format(e))
                     continue
@@ -499,7 +503,7 @@ class BotPage(Gtk.Box):
             return
         self._playing = False
         if self._play_q:
-            GLib.timeout_add(120, lambda: (self._play_next(tid), False)[1])
+            GLib.timeout_add(int(PLAYER_GAP * 1000), lambda: (self._play_next(tid), False)[1])
         else:
             self._maybe_finish(tid)
 

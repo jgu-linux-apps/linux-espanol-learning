@@ -598,11 +598,13 @@ class SettingsPage(_BackupMixin, Gtk.Box):
         c.pack_start(label(_("Głos i odtwarzanie"), "title2"), False, False, 0)
         g = Gtk.Grid(column_spacing=12, row_spacing=10)
         voice = Gtk.ComboBoxText()
+        for k, (_n, lab) in speech.KOKORO_VOICES.items():
+            voice.append(k, lab + ("" if speech.voice_available(k) else _("  ⬇ pobierze się (ok. 355 MB)")))
         voice.append("m", _("Męski — Hiszpania (davefx)"))
         voice.append("f", _("Żeński — Hiszpania (sharvard)"))
         for k, (_n, _p, lab) in speech.EXTRA_VOICES.items():
             voice.append(k, lab + ("" if speech.voice_available(k) else _("  ⬇ pobierze się")))
-        voice.set_active_id(db.get("voice", "m"))
+        voice.set_active_id(speech.chosen_voice(db))
         vstatus = label("", "dim")
 
         def voice_changed(w):
@@ -614,7 +616,8 @@ class SettingsPage(_BackupMixin, Gtk.Box):
                 vstatus.set_text("")
                 app.say(TEST_PHRASE)
                 return
-            vstatus.set_text(_("Pobieram głos… (kilkadziesiąt MB)"))
+            vstatus.set_text(_("Pobieram głos Kokoro… (ok. 355 MB, to może potrwać kilka minut)")
+                             if speech.is_kokoro(key) else _("Pobieram głos… (kilkadziesiąt MB)"))
             w.set_sensitive(False)
 
             def done(ok, msg):
@@ -625,7 +628,7 @@ class SettingsPage(_BackupMixin, Gtk.Box):
                     app.say(TEST_PHRASE)
                 else:
                     vstatus.set_text(_("Nie udało się pobrać głosu: ") + msg)
-                    w.set_active_id(db.get("voice", "m"))
+                    w.set_active_id(speech.chosen_voice(db))
                 return False
             speech.download_voice(key, lambda f: None, lambda ok, m: GLib.idle_add(done, ok, m))
         voice.connect("changed", voice_changed)
@@ -754,7 +757,7 @@ class SettingsPage(_BackupMixin, Gtk.Box):
         hw = speech.hardware()
         c3 = card()
         c3.pack_start(label(_("Silnik mowy (offline)"), "title2"), False, False, 0)
-        tts_ok = speech.engine_installed() and speech.voices_installed()
+        tts_ok = speech.engine_installed() and speech.all_voices_installed()
         size = db.get("whisper", speech.recommend(hw))
         stt_ok = speech.engine_installed() and speech.whisper_ready(size)
         c3.pack_start(label(_('Synteza mowy (Piper, głosy z Hiszpanii): {}').format(_('✔ zainstalowana') if tts_ok else _('✘ brak'))),
@@ -836,7 +839,7 @@ class SetupDialog(Gtk.Dialog):
             getattr(box, f"set_margin_{side}")(16)
         box.pack_start(label(_("Pobierzemy jednorazowo (wszystko zostaje na Twoim komputerze i działa offline):"), "title2"),
                        False, False, 0)
-        box.pack_start(label(_('• silnik mowy Piper + faster-whisper (pakiety Python, ok. 200 MB)\n• dwa głosy hiszpańskie z Hiszpanii (ok. 130 MB)\n• model rozpoznawania mowy „{}” ({})').format(size, speech.WHISPER_SIZES[size][1])
+        box.pack_start(label(_('• silnik mowy Piper + faster-whisper (pakiety Python, ok. 200 MB)\n• dwa głosy hiszpańskie z Hiszpanii (ok. 130 MB)\n• naturalny głos Kokoro dla Paco (ok. 355 MB)\n• model rozpoznawania mowy „{}” ({})').format(size, speech.WHISPER_SIZES[size][1])
                              + ("\n• biblioteki CUDA dla karty NVIDIA (ok. 1 GB)" if db.get("cuda") else "")),
                      False, False, 0)
         self.bar = Gtk.ProgressBar()
@@ -880,7 +883,7 @@ class SetupDialog(Gtk.Dialog):
                                    'pomyślnie.</b></span> Możesz zamknąć to okno — wymowa i ocena wymowy już działają.'))
             self.app.speech.shutdown()
             self.app.speech = speech.Speech(self.app.db)
-            self.app.speech.preload_stt()
+            self.app._speech_ready()
             self.app.refresh_all()
             self.app.say("¡Hola! Ya puedes aprender español conmigo.")
         else:

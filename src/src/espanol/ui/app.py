@@ -16,7 +16,7 @@ from .. import VERSION
 from ..paths import APP_ID, APP_NAME, DATA
 from ..db import DB
 from ..content import Course
-from ..speech import Speech, engine_installed, voices_installed
+from ..speech import Speech, engine_installed, all_voices_installed, kokoro_ready, switch_to_kokoro_once
 from ..audio import Player, Recorder
 from .widgets import CSS, CSS2, run_bg, label
 from . import themes
@@ -116,12 +116,25 @@ class App(Gtk.Application):
             self.win.present()
             return
         self.build_window()
-        if not (engine_installed() and voices_installed()) and not self.db.get("setup_offered"):
+        if not (engine_installed() and all_voices_installed()) and not self.db.get("setup_offered"):
             self.db.set("setup_offered", True)
             GLib.timeout_add(600, lambda: (self.open_setup(), False)[1])
+        elif engine_installed() and not kokoro_ready() and not self.db.get("kokoro_offered"):
+            # istniejąca instalacja: jednorazowo proponujemy dociągnięcie naturalnego głosu Kokoro
+            self.db.set("kokoro_offered", True)
+            self._speech_ready()
+            GLib.timeout_add(600, lambda: (self.open_setup(), False)[1])
         else:
-            self.speech.preload_stt()
+            self._speech_ready()
         GLib.timeout_add_seconds(60, self._tick)
+
+    def _speech_ready(self):
+        """Rozgrzewa silniki mowy w tle i ostrzega (raz), gdy zamiast Pipera mówi eSpeak NG."""
+        self.speech.on_fallback = lambda: GLib.idle_add(
+            self.toast, _("Głos zastępczy eSpeak NG — głosy Piper nie są zainstalowane (Ustawienia → komponenty)."))
+        switch_to_kokoro_once(self.db)
+        self.speech.preload_stt()
+        self.speech.preload_tts()
 
     def _tick(self):
         if self.win and self.win.is_active():
@@ -433,7 +446,7 @@ class App(Gtk.Application):
         if old:
             old.destroy()
         self.win.present()
-        self.speech.preload_stt()
+        self._speech_ready()
 
     def _restart(self):
         try:

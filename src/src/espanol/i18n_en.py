@@ -74,6 +74,13 @@ EN = {
     "Męski — Hiszpania (carlfm, lekki)": "Male — Spain (carlfm, light)", "Męski — Meksyk (ald)": "Male — Mexico (ald)",
     "Żeński — Meksyk (claude, wysoka jakość)": "Female — Mexico (claude, high quality)",
     "Dokładny": "Accurate", "Bardzo dokładny (zalecana karta NVIDIA)": "Very accurate (NVIDIA card recommended)",
+    "Głos zastępczy eSpeak NG — głosy Piper nie są zainstalowane (Ustawienia → komponenty).":
+        "Backup voice eSpeak NG — the Piper voices are not installed (Settings → components).",
+    "Męski — Kokoro, naturalny (alex)": "Male — Kokoro, natural (alex)",
+    "  ⬇ pobierze się (ok. 355 MB)": "  ⬇ will download (about 355 MB)",
+    "Pobieram głos Kokoro… (ok. 355 MB, to może potrwać kilka minut)":
+        "Downloading the Kokoro voice… (about 355 MB, this may take a few minutes)",
+    "Pobieranie naturalnego głosu Kokoro (ok. 355 MB)…": "Downloading the natural Kokoro voice (about 355 MB)…",
     "Brak silnika mowy — dokończ instalację komponentów w Ustawieniach.":
         "No speech engine — finish installing the components in Settings.",
     "Krok 2/3: pobieranie głosów hiszpańskich (Hiszpania)…": "Step 2/3: downloading the Spanish voices (Spain)…",
@@ -349,8 +356,8 @@ EN.update({
     "Nie udało się pobrać głosu: ": "Could not download the voice: ", "Modele na serwerze: {}": "Models on the server: {}", "brak": "none",
     "Procesor: {} ({} wątków)\nPamięć RAM: {} GB\nKarta graficzna: {}": "Processor: {} ({} threads)\nRAM: {} GB\nGraphics: {}",
     "nie wykryto": "not found", "⚠ Poniżej minimum: ": "⚠ Below the minimum: ",
-    "• silnik mowy Piper + faster-whisper (pakiety Python, ok. 200 MB)\n• dwa głosy hiszpańskie z Hiszpanii (ok. 130 MB)\n• model rozpoznawania mowy „{}” ({})":
-        "• the Piper + faster-whisper speech engine (Python packages, about 200 MB)\n• two Spanish voices from Spain (about 130 MB)\n• the speech recognition model “{}” ({})",
+    "• silnik mowy Piper + faster-whisper (pakiety Python, ok. 200 MB)\n• dwa głosy hiszpańskie z Hiszpanii (ok. 130 MB)\n• naturalny głos Kokoro dla Paco (ok. 355 MB)\n• model rozpoznawania mowy „{}” ({})":
+        "• the Piper + faster-whisper speech engine (Python packages, about 200 MB)\n• two Spanish voices from Spain (about 130 MB)\n• the natural Kokoro voice for Paco (about 355 MB)\n• the speech recognition model “{}” ({})",
     "W treningu błędów: {} (do powtórki teraz: {})": "In mistake training: {} (due now: {})",
     "✔ Gotowe — model: {}  ·  {}": "✔ Done — model: {}  ·  {}", "Serwer nie odpowiada": "The server doesn't respond",
     " — prywatna Ollama uruchomi się sama przy rozmowie.": " — the private Ollama starts by itself when you chat.",

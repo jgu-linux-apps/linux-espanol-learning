@@ -676,6 +676,16 @@ def _same(a, b):
     return bool(a and b) and difflib.SequenceMatcher(None, n(a), n(b)).ratio() > 0.8
 
 
+def _ends_with_abbreviation(text):
+    """Czy tekst kończy się skrótem z kropką (Sr., Dra., p. ej., EE. UU.) albo inicjałem (J.)."""
+    from .speech import ABBREVIATIONS
+    m = re.search(r"(?:^|[\s(¡¿\"“])([A-Za-zÁÉÍÓÚÑáéíóúñ]+)\.$", text)
+    if not m:
+        return False
+    w = m.group(1)
+    return w.lower() in ABBREVIATIONS or (len(w) == 1 and w.isupper())
+
+
 class SentenceStream:
     """Wyciąga z napływającego tekstu zdania z tagu <es>…</es>, gdy tylko są kompletne."""
     END = re.compile(r"(?<=[.!?…])\s+")
@@ -703,10 +713,15 @@ class SentenceStream:
         body, closed = self._es()
         pend = body[self.sent:]
         out = []
+        start = 0
         while True:
-            m = self.END.search(pend)
+            m = self.END.search(pend, start)
             if not m:
                 break
+            if _ends_with_abbreviation(pend[:m.start()]):   # „El Sr. García…” — to nie koniec zdania
+                start = m.end()
+                continue
+            start = 0
             piece = pend[:m.start()].strip()
             self.sent += m.end()
             pend = pend[m.end():]
