@@ -679,6 +679,7 @@ class App(Gtk.Application):
 
         def err(e):
             self.toast(_('Nie mogę odtworzyć: {}').format(e))
+        self.player.wake()
         run_bg(lambda: self.speech.synth(text, slow), done, err)
 
     def say_sequence(self, texts):

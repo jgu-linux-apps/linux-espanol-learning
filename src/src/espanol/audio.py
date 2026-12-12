@@ -10,6 +10,21 @@ from .i18n import _  # noqa: E402
 Gst.init(None)
 
 
+def silence_wav(seconds=0.6, rate=24000):
+    """Ścieżka do pliku WAV z samą ciszą (tworzony raz, w katalogu tymczasowym)."""
+    import tempfile
+    import wave
+    path = os.path.join(tempfile.gettempdir(), f"espanol-silence-{os.getuid()}-{rate}-{int(seconds * 1000)}.wav")
+    if not os.path.exists(path):
+        with wave.open(path + ".part", "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            w.writeframes(b"\0\0" * int(rate * seconds))
+        os.replace(path + ".part", path)
+    return path
+
+
 class Player:
     def __init__(self):
         self.pb = Gst.ElementFactory.make("playbin", "player")
@@ -17,6 +32,7 @@ class Player:
         bus.add_signal_watch()
         bus.connect("message", self._on_msg)
         self.on_done = None
+        self._waker = None
 
     def play(self, path, on_done=None):
         self.pb.set_state(Gst.State.NULL)
@@ -26,6 +42,24 @@ class Player:
 
     def stop(self):
         self.pb.set_state(Gst.State.NULL)
+
+    def wake(self):
+        """Budzi wyjście audio cichym nagraniem, zanim Paco zacznie mówić.
+        Po kilku sekundach ciszy PipeWire zamyka kartę, a kodek (np. snd_hda_intel power_save)
+        usypia; przebudzenie zjada pierwsze ~100+ ms dźwięku, czyli pierwszą głoskę („Es” → „s”).
+        Osobny playbin: nie rusza bieżącego odtwarzania ani on_done."""
+        try:
+            if self._waker is None:
+                self._waker = Gst.ElementFactory.make("playbin", "waker")
+                bus = self._waker.get_bus()
+                bus.add_signal_watch()
+                bus.connect("message", lambda _b, m: m.type in (Gst.MessageType.EOS, Gst.MessageType.ERROR)
+                            and self._waker.set_state(Gst.State.NULL))
+            self._waker.set_state(Gst.State.NULL)
+            self._waker.set_property("uri", Gst.filename_to_uri(silence_wav()))
+            self._waker.set_state(Gst.State.PLAYING)
+        except Exception as e:  # noqa
+            print("wake audio:", e)
 
     def _on_msg(self, bus, msg):
         if msg.type in (Gst.MessageType.EOS, Gst.MessageType.ERROR):

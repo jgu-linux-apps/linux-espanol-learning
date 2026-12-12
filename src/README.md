@@ -171,7 +171,7 @@ packaging/            .desktop file, the icon light/dark helper and its autostar
 
 ## Honest limitations
 - Pronunciation scoring works **at word level** (whether Whisper understood what you were supposed to say). It's a good test of intelligibility, but not an analysis of individual sounds like a teacher would do.
-- The Piper voices are synthetic — very decent, but no substitute for recordings of native speakers. That's why the *Videos and listening* module points to real material.
+- The voices (Kokoro, Piper) are synthetic — natural-sounding, but no substitute for recordings of native speakers. That's why the *Videos and listening* module points to real material.
 - The course covers A1–A2. The subjunctive (subjuntivo) and other B1 topics are deliberately left out for now; B1 and B2 are planned (greyed out on the Course screen).
 - The app is in Polish and English (see the language note at the top).
 

@@ -363,6 +363,35 @@ class Trim(unittest.TestCase):
         shutil.rmtree(tmp)
 
 
+class Onset(unittest.TestCase):
+    """Początek wypowiedzi („Es”, „Hola”, „Sí”…): przycinanie nie może zjeść cichego narastania głoski."""
+
+    def test_soft_attack_survives_trim_and_pad(self):
+        import array
+        rate = 24000
+        # 0,25 s ciszy modelu, potem 60 ms cichego narastania (jak „e” albo „s”), potem głośna mowa
+        quiet = array.array("h", [0] * int(rate * 0.25))
+        attack = array.array("h", [int(20 + 300 * i / (rate * 0.06)) * (1 if i % 2 else -1)
+                                   for i in range(int(rate * 0.06))])
+        loud = array.array("h", [8000 * (1 if i % 2 else -1) for i in range(int(rate * 0.3))])
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        src, out = os.path.join(d, "a.wav"), os.path.join(d, "b.wav")
+        with wave.open(src, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            w.writeframes((quiet + attack + loud).tobytes())
+        for lead in (speech.LEAD_FIRST, speech.LEAD_NEXT):
+            speech.pad_wav(src, lead=lead, tail=0.15, out=out, trim=True)
+            with wave.open(out) as w:
+                got = array.array("h", w.readframes(w.getnframes()))
+            first = next(i for i, x in enumerate(got) if x)
+            self.assertGreaterEqual(first, int(rate * lead))           # cisza lead na miejscu
+            self.assertEqual(list(got[first:first + 50]), list(attack[:50]))  # pierwsza głoska w całości
+            self.assertEqual(sum(1 for x in got if abs(x) >= 20), len(attack) + len(loud))
+
+
 class Warmup(Base):
     def test_preload_loads_voice_without_audio(self):
         self.add_voice("f", speakers={"M": 0, "F": 1})

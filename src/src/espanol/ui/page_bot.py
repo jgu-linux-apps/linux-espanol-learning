@@ -396,6 +396,7 @@ class BotPage(Gtk.Box):
     def _bot_turn(self, fn):
         self._set_state("thinking")
         self.app.stop_audio()
+        self.app.player.wake()   # karta budzi się, zanim pierwsze zdanie będzie gotowe
         self._turn_id += 1
         tid = self._turn_id
         self._play_q, self._playing = [], False
