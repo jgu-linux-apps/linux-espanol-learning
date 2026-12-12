@@ -3,7 +3,7 @@
 **A real Spanish course from scratch for Ubuntu**: Spanish from Spain (castellano), explained in Polish or English.
 Lessons, grammar, vocabulary, spaced repetition, tests and pronunciation scoring.
 
-Version **1.20.1** · Created by: **JGu** · Supported by **Claude** · part of the *JGu Linux Apps* series
+Version **1.21.0** · Created by: **JGu** · Supported by **Claude** · part of the *JGu Linux Apps* series
 
 > **Language note:** the course is available **for Polish speakers** and, since 1.14, **for English
 > speakers**. The course language belongs to the learner profile (☰ profile menu →
@@ -79,10 +79,11 @@ The app appears in the menu as **"Linux Español Learning"** (command: `linux-es
 The **"Speech engine installation"** wizard opens and downloads once (to `~/.local/share/linux-espanol-learning`):
 1. the **Piper** engine (speech synthesis) and **faster-whisper** (speech recognition): Python packages in a separate environment, about 200 MB;
 2. two voices from Spain: male `es_ES-davefx-medium` and female `es_ES-sharvard-medium` (about 130 MB);
-3. the Whisper model chosen for your computer.
+3. the natural **Kokoro** voice for Paco and the whole course (`kokoro-onnx` + model, about 340 MB; voice `em_alex`);
+4. the Whisper model chosen for your computer.
 
 After that everything works **offline**. The wizard can be run again from Settings (e.g. to change the model).
-Before the engine is installed, audio is played by `espeak-ng` as a fallback (if installed) — it sounds robotic, but works.
+Kokoro is the default voice; if it is missing, the Piper voices are used. Only when there is no Kokoro or Piper voice, audio is played by `espeak-ng` (Spanish from Spain) as a fallback (if installed) — it sounds robotic, but works, and the app says so.
 
 ## Paco and user profiles (1.7)
 - **Paco** — an animated little robot conversation partner in a black beret, with a moustache and a scarf in the colours of Spain. He moves his mouth in time with the narrator's voice (following the real loudness of the audio), tilts his head and shows sound waves while listening, looks up and "thinks" while waiting for a reply, blinks and sways gently. He is happy after a flawless answer and makes a concerned, gentle face after a mistake. Drawn with Cairo — no extra files.
@@ -146,7 +147,7 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gstreamer-1.0
 ### Layout
 ```
 src/espanol/          code: content (lessons), conjugate (conjugation), fsrs (review), answers (checking),
-                      speech (Piper/Whisper + installer), audio (GStreamer), db (SQLite), ui/ (GTK 3)
+                      speech (Piper/Kokoro/Whisper + installer), audio (GStreamer), db (SQLite), ui/ (GTK 3)
 src/espanol/workers/  speech engine processes run in a separate Python environment
 data/lessons/a1, a2/  lessons in a simple text format (easy to add more)
 data/readings/        readings;  data/alphabet.txt, vocab_extra.txt, videos.txt
@@ -176,15 +177,17 @@ packaging/            .desktop file, the icon light/dark helper and its autostar
 
 ## Credits
 - [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0, downloaded separately on the first start) and the voices from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) — speech synthesis
+- [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT) — the natural default voice, downloaded separately; the `sharvard` voice dataset is CC BY 3.0 (University of Edinburgh)
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) / OpenAI Whisper — speech recognition
 - [FSRS](https://github.com/open-spaced-repetition) — review algorithm
 - The order of the material is inspired by the CEFR levels and the Instituto Cervantes curriculum (PCIC). The lesson texts, dialogues, readings and the dictionary are original.
 
 ## License
 **Freeware License (No Modifications)** — the app is free to use and to share unmodified; modifying it and distributing changed versions is not permitted (see `LICENSE`).
-Components downloaded separately on the first start (Piper, faster-whisper, voices, Whisper models) have their own licenses.
+Components downloaded separately on the first start (Piper, Kokoro, faster-whisper, voices, Whisper models) have their own licenses.
 
 ## Version history
+- **1.21.0** — **a new, more natural voice for Paco and the whole course**: Kokoro (`em_alex`, Spanish from Spain phonemes) is the default voice — downloaded automatically by the installer (about 340 MB, offline afterwards; existing installations are offered it once), selectable in Settings → Voice; Piper stays as the fallback. Smoother speech: about 0.3–0.4 s between Paco's sentences instead of up to 1.3 s, Piper synthesis parameters taken from each voice model, the 🐢 slow mode no longer stretches vowels (max 1.4×), short phrases are not slowed down extra. Text is cleaned before reading (emoji, Markdown, quotes, brackets; "Sr.", "Ud.", "p. ej.", "%", "€" read as words) and "Sr. García" no longer splits a sentence. One missing voice no longer switches everything to eSpeak; eSpeak is used only without any neural voice, and the app says so. The speech engine warms up in the background at start. New tests for speech (no GTK or engine needed).
 - **1.20.1** — in the English version the download sizes (speech recognition models, offline bot models, Bielik) are in English too: “about 150 MB”, “5.2 GB” instead of “ok. 150 MB”, “5,2 GB”. A test checks it.
 - **1.20.0** — **faster chat with Paco**: his reply appears (and is read aloud) straight away and the chat is unlocked at once; the translation is done in the background and fills the line under the bubble (“translating…”) a few seconds later. With qwen3:8b the wait until you can answer dropped from about 10 s to about 5 s per turn, with the same translation quality.
 - **1.19.0** — **all bot settings in one place, as big tiles**: Settings → Chat with the bot now has four numbered steps — (1) Paco's brain: Fast (qwen3:8b), Smarter (qwen3:14b), Light (gemma3:4b) or Claude, each tile showing whether the model is downloaded and warning when it does not fit in your graphics card's memory (then it runs mostly on the processor and is several times slower); (2) translations: the same model, Bielik (Polish course) or Claude; (3) speech recognition: fast / accurate / very accurate; (4) how many seconds of silence end what you say. A model that is not downloaded is never switched on by a click — a download button appears instead. The Claude API key and the “Create an API key” link show up only when Claude is chosen; your own Ollama server is under “Advanced”. The speech-recognition choice moved here from “Speech engine”.
