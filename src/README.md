@@ -3,7 +3,7 @@
 **A real Spanish course from scratch for Ubuntu**: Spanish from Spain (castellano), explained in Polish or English.
 Lessons, grammar, vocabulary, spaced repetition, tests and pronunciation scoring.
 
-Version **1.21.0** · Created by: **JGu** · Supported by **Claude** · part of the *JGu Linux Apps* series
+Version **1.21.1** · Created by: **JGu** · Supported by **Claude** · part of the *JGu Linux Apps* series
 
 > **Language note:** the course is available **for Polish speakers** and, since 1.14, **for English
 > speakers**. The course language belongs to the learner profile (☰ profile menu →
@@ -187,6 +187,7 @@ packaging/            .desktop file, the icon light/dark helper and its autostar
 Components downloaded separately on the first start (Piper, Kokoro, faster-whisper, voices, Whisper models) have their own licenses.
 
 ## Version history
+- **1.21.1** — Paco no longer loses the first sound of a reply ("Es" heard as "s"): the sound card is woken with a short silence as soon as Paco starts thinking, so the first sentence starts on an awake audio output. Voice, speed and pauses unchanged. CI uses `actions/checkout@v5`.
 - **1.21.0** — **a new, more natural voice for Paco and the whole course**: Kokoro (`em_alex`, Spanish from Spain phonemes) is the default voice — downloaded automatically by the installer (about 340 MB, offline afterwards; existing installations are offered it once), selectable in Settings → Voice; Piper stays as the fallback. Smoother speech: about 0.3–0.4 s between Paco's sentences instead of up to 1.3 s, Piper synthesis parameters taken from each voice model, the 🐢 slow mode no longer stretches vowels (max 1.4×), short phrases are not slowed down extra. Text is cleaned before reading (emoji, Markdown, quotes, brackets; "Sr.", "Ud.", "p. ej.", "%", "€" read as words) and "Sr. García" no longer splits a sentence. One missing voice no longer switches everything to eSpeak; eSpeak is used only without any neural voice, and the app says so. The speech engine warms up in the background at start. New tests for speech (no GTK or engine needed).
 - **1.20.1** — in the English version the download sizes (speech recognition models, offline bot models, Bielik) are in English too: “about 150 MB”, “5.2 GB” instead of “ok. 150 MB”, “5,2 GB”. A test checks it.
 - **1.20.0** — **faster chat with Paco**: his reply appears (and is read aloud) straight away and the chat is unlocked at once; the translation is done in the background and fills the line under the bubble (“translating…”) a few seconds later. With qwen3:8b the wait until you can answer dropped from about 10 s to about 5 s per turn, with the same translation quality.
